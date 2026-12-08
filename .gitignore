@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# M0 spike：原始报文与运行产物（不提交）
+.local/
+spike/fixtures/raw/*
+!spike/fixtures/raw/.gitkeep
+spike/reports/*
+!spike/reports/.gitkeep

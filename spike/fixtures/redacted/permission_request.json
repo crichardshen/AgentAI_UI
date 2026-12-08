@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "scenario": "permission_request_execute",
+    "cli_version": "0.72.1",
+    "os": "windows",
+    "captured_at": "2026-12-07",
+    "redaction_version": 1
+  },
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 0,
+    "method": "session/request_permission",
+    "params": {
+      "sessionId": "<session-id>",
+      "options": [
+        { "optionId": "proceed_always", "kind": "allow_always" },
+        { "optionId": "proceed_once", "kind": "allow_once" },
+        { "optionId": "cancel", "kind": "reject_once" }
+      ],
+      "toolCall": {
+        "toolCallId": "run_shell_command__call_00_example",
+        "status": "pending",
+        "title": "git --no-pager diff -- notes.txt",
+        "content": [
+          { "type": "content", "content": { "type": "text", "text": "<command description>" } }
+        ],
+        "locations": [],
+        "kind": "execute"
+      }
+    }
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 0,
+    "result": { "outcome": { "outcome": "selected", "optionId": "proceed_once" } }
+  }
+}

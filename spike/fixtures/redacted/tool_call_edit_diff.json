@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "scenario": "tool_call_edit_with_diff",
+    "cli_version": "0.72.1",
+    "os": "windows",
+    "captured_at": "2026-12-07",
+    "redaction_version": 1
+  },
+  "tool_call": {
+    "sessionUpdate": "tool_call",
+    "toolCallId": "replace__call_00_example",
+    "status": "pending",
+    "title": "notes.txt: hello world... => 你好世界...",
+    "content": [
+      {
+        "type": "diff",
+        "path": "/workspace/notes.txt",
+        "oldText": "hello world\nthis is a test file\nthird line for diff testing\n",
+        "newText": "你好世界\nthis is a test file\nthird line for diff testing\n",
+        "_meta": { "kind": "modify" }
+      }
+    ],
+    "locations": [ { "path": "/workspace/notes.txt" } ],
+    "kind": "edit"
+  },
+  "tool_call_update": {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "replace__call_00_example",
+    "status": "completed",
+    "title": "notes.txt: hello world... => 你好世界...",
+    "content": [
+      {
+        "type": "diff",
+        "path": "/workspace/notes.txt",
+        "oldText": "hello world\nthis is a test file\nthird line for diff testing\n",
+        "newText": "你好世界\nthis is a test file\nthird line for diff testing\n",
+        "_meta": { "kind": "modify" }
+      }
+    ],
+    "locations": [ { "path": "/workspace/notes.txt" } ],
+    "kind": "edit"
+  }
+}

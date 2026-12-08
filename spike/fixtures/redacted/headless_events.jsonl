@@ -1,0 +1,6 @@
+{"type":"init","timestamp":"2026-12-07T00:00:00Z","session_id":"<session-id>","model":"deepseek-flash"}
+{"type":"message","timestamp":"2026-12-07T00:00:00Z","role":"user","content":"用一句话总结当前目录里有什么"}
+{"type":"tool_use","timestamp":"2026-12-07T00:00:00Z","tool_name":"list_directory","tool_id":"list_directory__call_00_example","parameters":{"dir_path":"/workspace"}}
+{"type":"tool_result","timestamp":"2026-12-07T00:00:00Z","tool_id":"list_directory__call_00_example","status":"success"}
+{"type":"message","timestamp":"2026-12-07T00:00:00Z","role":"assistant","content":"当前目录里有一个 notes.txt 文件。"}
+{"type":"result","timestamp":"2026-12-07T00:00:00Z","status":"success","stats":{"total_tokens":20577,"input_tokens":20343,"output_tokens":139,"duration_ms":2598,"tool_calls":2,"models":{"deepseek-flash":{"total_tokens":20577,"input_tokens":20343,"output_tokens":139}}}}

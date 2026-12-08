@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Desk</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div id="security-banner">
+    本工具可读写本地文件并执行命令，请仅在可信设备上使用；仅在回环地址监听，拒绝远程访问。
+  </div>
+
+  <header id="topbar">
+    <div class="left">
+      <span id="session-title">未命名会话</span>
+      <span id="session-cwd" class="muted"></span>
+    </div>
+    <div class="right">
+      <span id="mode-note" class="muted" hidden></span>
+      <label id="mode-label" class="muted">审批模式
+        <select id="mode-select" disabled></select>
+      </label>
+      <span id="status-label" class="badge">idle</span>
+      <span id="conn-light" class="light offline" title="连接状态"></span>
+      <a id="diag-link" href="#" class="muted">诊断</a>
+    </div>
+  </header>
+
+  <section id="plan-panel" class="plan-panel" hidden></section>
+
+  <main id="messages" aria-live="polite"></main>
+
+  <footer id="composer">
+    <div id="conn-bar" class="muted">offline</div>
+    <textarea id="prompt" placeholder="输入消息，Enter 发送 / Shift+Enter 换行" rows="3"></textarea>
+    <div class="composer-actions">
+      <span id="char-hint" class="muted"></span>
+      <button id="send-btn" disabled>发送</button>
+      <button id="stop-btn" disabled>停止</button>
+    </div>
+  </footer>
+
+  <dialog id="setup-dialog">
+    <form method="dialog">
+      <h3>新建会话</h3>
+      <label>工作目录
+        <input id="setup-cwd" type="text" placeholder="例如 C:\\Users\\me\\project" />
+      </label>
+      <label class="checkbox">
+        <input id="setup-trust" type="checkbox" /> 我确认已信任该目录（CLI 侧授权）
+      </label>
+      <p id="setup-error" class="error"></p>
+      <menu>
+        <button id="setup-create" type="button">新建会话</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="diag-dialog">
+    <form method="dialog">
+      <h3>诊断信息</h3>
+      <pre id="diag-content">加载中…</pre>
+      <menu>
+        <button type="button" id="diag-copy">复制脱敏信息</button>
+        <button type="button" id="diag-close">关闭</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
