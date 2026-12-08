@@ -1,8 +1,9 @@
 // SSE 封装：EventSource 生命周期、指数退避重连、Last-Event-ID 携带（M1 4.14）。
 const EVENT_TYPES = [
-  "snapshot", "session.status", "turn.start", "message.delta", "thought.delta",
-  "tool.start", "tool.update", "tool.end", "permission.request", "permission.resolved",
-  "plan.update", "usage", "turn.summary", "turn.end", "error", "heartbeat", "unknown",
+  "snapshot", "session.status", "session.meta", "turn.start", "message.delta",
+  "thought.delta", "tool.start", "tool.update", "tool.end", "permission.request",
+  "permission.resolved", "plan.update", "usage", "turn.summary", "turn.end",
+  "error", "heartbeat", "unknown",
 ];
 
 const BACKOFFS = [1000, 2000, 5000, 10000];

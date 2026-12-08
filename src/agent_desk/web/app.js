@@ -3,6 +3,7 @@ import { SseClient } from "./sse.js";
 import { ToolCardView } from "./tool-card.js";
 import { ApprovalCardView } from "./approval-card.js";
 import { PlanPanelView } from "./plan-panel.js";
+import { SessionList } from "./session-list.js";
 
 const CHAR_LIMIT = 32000;
 const STORAGE_KEY = "agentDeskSessionId";
@@ -51,9 +52,18 @@ const state = {
   approvalCards: new Map(),    // request_id -> ApprovalCardView
   allowedModes: [],
   usage: null,
+  pendingLocate: null,        // { sessionId, messageId } 待定位高亮的搜索命中
 };
 
 const plan = el.planPanel ? new PlanPanelView(el.planPanel) : null;
+
+// 会话侧栏（4.3-4.6）：打开会话、搜索结果定位、错误上屏。
+const sidebar = new SessionList({
+  api,
+  onOpen: (id) => openSessionById(id),
+  onLocate: (sessionId, messageId) => locateMessage(sessionId, messageId),
+  onError: (err) => addError(`${err.code || "ERROR"}: ${err.message}`),
+});
 
 let sse = null;
 
@@ -167,17 +177,19 @@ function turnGroup(turnId) {
   return group;
 }
 
-function addUserBubble(turnId, text) {
+function addUserBubble(turnId, text, messageId) {
   const bubble = document.createElement("div");
   bubble.className = "bubble user";
   setText(bubble, text);
+  if (messageId) bubble.dataset.messageId = messageId;
   turnGroup(turnId).appendChild(bubble);
 }
 
-function addAssistantBubble(turnId, text) {
+function addAssistantBubble(turnId, text, messageId) {
   const bubble = document.createElement("div");
   bubble.className = "bubble assistant";
   setText(bubble, text);
+  if (messageId) bubble.dataset.messageId = messageId;
   turnGroup(turnId).appendChild(bubble);
   state.assistantBubbles.set(turnId || "current", bubble);
   return bubble;
@@ -233,13 +245,28 @@ function scrollToBottom() {
 function renderSnapshot(snap) {
   clearMessages();
   for (const msg of snap.messages || []) {
-    if (msg.role === "user") addUserBubble(msg.turn_id, msg.content);
-    else addAssistantBubble(msg.turn_id, msg.content);
+    if (msg.role === "user") addUserBubble(msg.turn_id, msg.content, msg.id);
+    else addAssistantBubble(msg.turn_id, msg.content, msg.id);
   }
   setStatus(snap.status);
   state.busy = snap.status === "running" || snap.status === "cancelling";
   updateComposer();
   scrollToBottom();
+  applyPendingLocate();
+}
+
+// 搜索命中定位：滚动到目标消息并短暂高亮（4.4）。
+function applyPendingLocate() {
+  const target = state.pendingLocate;
+  if (!target || target.sessionId !== state.sessionId) return;
+  state.pendingLocate = null;
+  const bubble = el.messages.querySelector(
+    `.bubble[data-message-id="${CSS.escape(target.messageId)}"]`,
+  );
+  if (!bubble) return;
+  bubble.scrollIntoView({ block: "center" });
+  bubble.classList.add("located");
+  setTimeout(() => bubble.classList.remove("located"), 2500);
 }
 
 // ---------- 工具卡片 ----------
@@ -357,6 +384,12 @@ function dispatch(type, data) {
         loadCapabilities();
       }
       break;
+    case "session.meta":
+      if (payload.title) {
+        setText(el.title, payload.title);
+        sidebar?.setActive(state.sessionId);
+      }
+      break;
     case "turn.start":
       state.busy = true;
       updateComposer();
@@ -414,6 +447,10 @@ function renderTurnSummary(turnId, payload) {
 // ---------- 会话生命周期 ----------
 function openSession(sessionId) {
   state.sessionId = sessionId;
+  // 丢弃指向其他会话的过期定位请求，避免误高亮。
+  if (state.pendingLocate && state.pendingLocate.sessionId !== sessionId) {
+    state.pendingLocate = null;
+  }
   localStorage.setItem(STORAGE_KEY, sessionId);
   if (sse) sse.close();
   if (plan) plan.clear();
@@ -426,22 +463,52 @@ function openSession(sessionId) {
   updateComposer();
   restorePendingPermissions(sessionId);
   loadCapabilities();
+  sidebar.setActive(sessionId);
+}
+
+// 打开指定会话：先取元信息刷新标题栏，再建立事件流。
+async function openSessionById(sessionId) {
+  if (!sessionId) return;
+  try {
+    const session = await api(`/sessions/${sessionId}`);
+    setText(el.title, session.title || session.id);
+    setText(el.cwd, session.cwd || "");
+    openSession(sessionId);
+  } catch (err) {
+    addError(`${err.code || "ERROR"}: ${err.message}`);
+  }
+}
+
+// 搜索结果点击：打开会话并定位到命中消息（4.4）。
+function locateMessage(sessionId, messageId) {
+  state.pendingLocate = { sessionId, messageId };
+  if (state.sessionId === sessionId) applyPendingLocate();
+  else openSessionById(sessionId);
 }
 
 async function restoreOrSetup() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
-      const session = await api(`/sessions/${saved}`);
-      setText(el.title, session.title || session.id);
-      setText(el.cwd, session.cwd || "");
-      openSession(saved);
+      await api(`/sessions/${saved}`); // 校验会话仍存在
+      await openSessionById(saved);
       return;
     } catch {
       localStorage.removeItem(STORAGE_KEY);
     }
   }
-  el.setup.showModal();
+  // 无可用会话：优先打开最近一条，否则引导新建。
+  const first = sidebar.items && sidebar.items[0];
+  if (first) {
+    await openSessionById(first.id);
+  } else {
+    el.setup.showModal();
+  }
+}
+
+async function init() {
+  await sidebar.refresh();
+  await restoreOrSetup();
 }
 
 async function createSession() {
@@ -458,6 +525,8 @@ async function createSession() {
     setText(el.title, session.title || session.id);
     setText(el.cwd, session.cwd || "");
     openSession(session.id);
+    await sidebar.refresh();
+    sidebar.setActive(session.id);
   } catch (err) {
     setText(el.setupErr, `${err.code || "ERROR"}: ${err.message}`);
   }
@@ -527,4 +596,4 @@ el.diagCopy.addEventListener("click", async () => {
 
 updateComposer();
 renderConn();
-restoreOrSetup();
+init();

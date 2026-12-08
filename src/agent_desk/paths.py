@@ -57,6 +57,10 @@ class DataPaths:
         return self.root / "history"
 
     @property
+    def uploads_dir(self) -> Path:
+        return self.root / "uploads"
+
+    @property
     def logs_dir(self) -> Path:
         return self.root / "logs"
 
@@ -74,6 +78,7 @@ class DataPaths:
         try:
             self.root.mkdir(parents=True, exist_ok=True)
             self.history_dir.mkdir(parents=True, exist_ok=True)
+            self.uploads_dir.mkdir(parents=True, exist_ok=True)
             self.logs_dir.mkdir(parents=True, exist_ok=True)
             probe = self.root / ".write-probe"
             probe.write_text("ok", encoding="utf-8")

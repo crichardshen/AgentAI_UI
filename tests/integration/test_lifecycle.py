@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from agent_desk import SCHEMA_VERSION
 from agent_desk.config import Settings
 from agent_desk.db.store import Store
 from agent_desk.errors import AppError
@@ -299,7 +300,7 @@ def test_diagnostics_redacts_credentials(tmp_path):
 def test_diagnostics_reports_runtime_and_data_dir(tmp_path):
     with running_client(tmp_path) as c:
         body = c.get("/api/diagnostics", headers=hdrs(c)).json()
-        assert body["db_version"] == 2
+        assert body["db_version"] == SCHEMA_VERSION
         assert body["protocol"]["cli_path"]
         assert body["protocol"]["capabilities"] == {"fs": False, "terminal": False}
         assert Path(body["data_dir"]).is_dir()

@@ -17,6 +17,7 @@ from starlette.staticfiles import StaticFiles
 
 from agent_desk import __version__
 from agent_desk.api import health, m2, sessions, stream
+from agent_desk.api import settings as settings_api
 from agent_desk.api.deps import AppContext, get_ctx, require_token
 from agent_desk.config import Settings
 from agent_desk.db.store import Store
@@ -79,7 +80,7 @@ def create_app(settings: Settings, *, paths: DataPaths | None = None,
         store=store,
         bus=bus,
         archive=archive,
-        manager=SessionManager(settings, store, bus),
+        manager=SessionManager(settings, store, bus, paths=paths),
         security=TokenManager(),
         version=__version__,
         started_at=time.time(),
@@ -90,6 +91,7 @@ def create_app(settings: Settings, *, paths: DataPaths | None = None,
     app.include_router(sessions.router, prefix="/api", dependencies=[Depends(require_token)])
     app.include_router(stream.router, prefix="/api", dependencies=[Depends(require_token)])
     app.include_router(m2.router, prefix="/api", dependencies=[Depends(require_token)])
+    app.include_router(settings_api.router, prefix="/api", dependencies=[Depends(require_token)])
 
     @app.get("/")
     async def index(token: str | None = None, ctx: AppContext = Depends(get_ctx)):

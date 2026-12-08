@@ -31,6 +31,11 @@ class Session:
     created_at: float = field(default_factory=now)
     updated_at: float = field(default_factory=now)
     last_error: str | None = None
+    pinned: bool = False
+    archived: bool = False
+    pinned_at: float | None = None
+    archived_at: float | None = None
+    forked_from: str | None = None
 
     @classmethod
     def from_row(cls, row: dict) -> Session:
@@ -46,6 +51,11 @@ class Session:
             created_at=row.get("created_at") or now(),
             updated_at=row.get("updated_at") or now(),
             last_error=row.get("last_error"),
+            pinned=bool(row.get("pinned")),
+            archived=bool(row.get("archived")),
+            pinned_at=row.get("pinned_at"),
+            archived_at=row.get("archived_at"),
+            forked_from=row.get("forked_from"),
         )
 
     def to_public(self) -> dict[str, Any]:
@@ -60,6 +70,11 @@ class Session:
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "last_error": self.last_error,
+            "pinned": self.pinned,
+            "archived": self.archived,
+            "pinned_at": self.pinned_at,
+            "archived_at": self.archived_at,
+            "forked_from": self.forked_from,
         }
 
 

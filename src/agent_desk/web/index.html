@@ -11,35 +11,62 @@
     本工具可读写本地文件并执行命令，请仅在可信设备上使用；仅在回环地址监听，拒绝远程访问。
   </div>
 
-  <header id="topbar">
-    <div class="left">
-      <span id="session-title">未命名会话</span>
-      <span id="session-cwd" class="muted"></span>
-    </div>
-    <div class="right">
-      <span id="mode-note" class="muted" hidden></span>
-      <label id="mode-label" class="muted">审批模式
-        <select id="mode-select" disabled></select>
-      </label>
-      <span id="status-label" class="badge">idle</span>
-      <span id="conn-light" class="light offline" title="连接状态"></span>
-      <a id="diag-link" href="#" class="muted">诊断</a>
-    </div>
-  </header>
+  <div id="app-body">
+    <aside id="sidebar" aria-label="会话导航">
+      <div class="sidebar-head">
+        <div class="sidebar-row">
+          <button id="new-session-btn" type="button">新建会话</button>
+          <button id="import-btn" type="button" class="link-btn">导入</button>
+        </div>
+        <input id="session-search" type="search" placeholder="搜索历史对话…"
+               aria-label="搜索历史对话" autocomplete="off" />
+        <div class="sidebar-row">
+          <label class="sidebar-filter">
+            <input id="show-archived" type="checkbox" /> 显示归档
+          </label>
+          <button id="settings-btn" type="button" class="link-btn">设置</button>
+        </div>
+      </div>
+      <div id="sidebar-status" class="sidebar-status muted" hidden></div>
+      <ul id="session-list" class="session-list" role="listbox" aria-label="会话列表"></ul>
+      <div class="sidebar-foot">
+        <button id="load-more-btn" type="button" class="link-btn" hidden>加载更多</button>
+      </div>
+      <input id="import-file" type="file" accept=".zip,application/zip" hidden />
+    </aside>
 
-  <section id="plan-panel" class="plan-panel" hidden></section>
+    <div id="main-col">
+      <header id="topbar">
+        <div class="left">
+          <span id="session-title">未命名会话</span>
+          <span id="session-cwd" class="muted"></span>
+        </div>
+        <div class="right">
+          <span id="mode-note" class="muted" hidden></span>
+          <label id="mode-label" class="muted">审批模式
+            <select id="mode-select" disabled></select>
+          </label>
+          <span id="status-label" class="badge">idle</span>
+          <span id="conn-light" class="light offline" title="连接状态"></span>
+          <a id="diag-link" href="#" class="muted">诊断</a>
+        </div>
+      </header>
 
-  <main id="messages" aria-live="polite"></main>
+      <section id="plan-panel" class="plan-panel" hidden></section>
 
-  <footer id="composer">
-    <div id="conn-bar" class="muted">offline</div>
-    <textarea id="prompt" placeholder="输入消息，Enter 发送 / Shift+Enter 换行" rows="3"></textarea>
-    <div class="composer-actions">
-      <span id="char-hint" class="muted"></span>
-      <button id="send-btn" disabled>发送</button>
-      <button id="stop-btn" disabled>停止</button>
+      <main id="messages" aria-live="polite"></main>
+
+      <footer id="composer">
+        <div id="conn-bar" class="muted">offline</div>
+        <textarea id="prompt" placeholder="输入消息，Enter 发送 / Shift+Enter 换行" rows="3"></textarea>
+        <div class="composer-actions">
+          <span id="char-hint" class="muted"></span>
+          <button id="send-btn" disabled>发送</button>
+          <button id="stop-btn" disabled>停止</button>
+        </div>
+      </footer>
     </div>
-  </footer>
+  </div>
 
   <dialog id="setup-dialog">
     <form method="dialog">
@@ -53,6 +80,52 @@
       <p id="setup-error" class="error"></p>
       <menu>
         <button id="setup-create" type="button">新建会话</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="rename-dialog">
+    <form method="dialog">
+      <h3>重命名会话</h3>
+      <label>标题
+        <input id="rename-input" type="text" maxlength="120" autocomplete="off" />
+      </label>
+      <p id="rename-error" class="error"></p>
+      <menu>
+        <button id="rename-cancel" type="button" class="link-btn">取消</button>
+        <button id="rename-save" type="button">保存</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog">
+    <form method="dialog">
+      <h3 id="confirm-title">确认操作</h3>
+      <div id="confirm-body" class="confirm-body"></div>
+      <p id="confirm-error" class="error"></p>
+      <menu>
+        <button id="confirm-cancel" type="button" class="link-btn">取消</button>
+        <button id="confirm-ok" type="button" class="danger">确认</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog">
+    <form method="dialog">
+      <h3>设置</h3>
+      <label>数据保留期
+        <select id="retention-select">
+          <option value="0">永久保留</option>
+          <option value="30">30 天</option>
+          <option value="90">90 天</option>
+          <option value="180">180 天</option>
+        </select>
+      </label>
+      <p class="muted">过期会话将连同消息、工具记录与归档一并删除，删除不可恢复，系统不会自动导出。</p>
+      <p id="settings-error" class="error"></p>
+      <menu>
+        <button id="settings-close" type="button" class="link-btn">关闭</button>
+        <button id="settings-save" type="button">保存</button>
       </menu>
     </form>
   </dialog>

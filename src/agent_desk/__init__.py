@@ -7,7 +7,7 @@
 __version__ = "0.1.0"
 
 # 当前 SQLite schema 版本，迁移只前进不后退（见 db/migrate.py）。
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 4
 
 # 兼容的 Gemini CLI 最低版本（PRD 4.7）。
 CLI_VERSION_MIN = "0.72.0"

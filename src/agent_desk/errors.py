@@ -48,6 +48,16 @@ ERROR_SPECS: dict[str, ErrorSpec] = {
     "PERMISSION_ALREADY_RESOLVED": ErrorSpec("审批请求已被处理", False, 409),
     "PERMISSION_PROTOCOL_ERROR": ErrorSpec("审批协议异常（options 为空）", False, 502),
     "FILE_TOO_LARGE": ErrorSpec("文件超过大小上限", False, 413),
+    # ---- M3 新增 ----
+    "SEARCH_QUERY_INVALID": ErrorSpec("搜索查询串不合法", False, 400),
+    "IMPORT_SCHEMA_MISMATCH": ErrorSpec("导入包格式不符或版本不匹配", False, 400),
+    "IMPORT_TOO_LARGE": ErrorSpec("导入包超过大小上限", False, 413),
+    "EXTRACT_FAILED": ErrorSpec("文档文本提取失败", False, 422),
+    "SSRF_BLOCKED": ErrorSpec("URL 抓取被安全策略拒绝", False, 400),
+    "FETCH_TOO_LARGE": ErrorSpec("抓取内容超过大小上限", False, 413),
+    "FETCH_TIMEOUT": ErrorSpec("URL 抓取超时", True, 504),
+    "MODEL_NOT_ALLOWED": ErrorSpec("模型不在可用列表内", False, 400),
+    "DIAGNOSTICS_UNSAFE": ErrorSpec("诊断包含敏感信息，已中止导出", False, 500),
 }
 
 

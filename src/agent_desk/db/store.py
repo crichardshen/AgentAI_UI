@@ -18,6 +18,7 @@ from typing import Any
 
 from agent_desk.db.migrate import connect as _connect
 from agent_desk.db.migrate import migrate as _run_migrations
+from agent_desk.db.search import SearchIndex
 
 
 class Store:
@@ -33,11 +34,13 @@ class Store:
         self._thread_lock = threading.Lock()
         self._read_lock = threading.Lock()
         self._stop = object()
+        self.search = SearchIndex()
 
     # ---- 生命周期 -------------------------------------------------------
     async def start(self) -> None:
         self._write_conn = await asyncio.to_thread(_connect, self.db_path)
         await asyncio.to_thread(_run_migrations, self._write_conn)
+        await asyncio.to_thread(self.search.setup, self._write_conn)
         self._read_conn = await asyncio.to_thread(_connect, self.db_path)
         self._queue = asyncio.Queue()
         self._writer_task = asyncio.create_task(self._writer_loop(), name="store-writer")
@@ -138,3 +141,12 @@ class Store:
                 "SELECT COALESCE(MAX(id),0) AS v FROM events WHERE session_id=?", (session_id,)
             )
         return int(row["v"]) if row else 0
+
+    # ---- 全文检索 -------------------------------------------------------
+    async def search_messages(self, query: str, *, limit: int = 200) -> list[dict]:
+        return await asyncio.to_thread(self._search_messages, query, limit)
+
+    def _search_messages(self, query: str, limit: int) -> list[dict]:
+        assert self._read_conn is not None
+        with self._read_lock:
+            return self.search.search(self._read_conn, query, limit=limit)
